@@ -1,0 +1,90 @@
+[
+  {
+    "id": 1,
+    "name": "Sydney Fitness Centre",
+    "category": "Gym",
+    "location": "Sydney CBD",
+    "price": 45,
+    "services": ["Sauna", "PT", "Group Classes", "Pool", "Locker Rooms"],
+    "vibe": "Performance & Intensity",
+    "description": "Premium fitness facility with state-of-the-art equipment and professional trainers.",
+    "rating": 4.8
+  },
+  {
+    "id": 2,
+    "name": "Bondi Yoga",
+    "category": "Yoga",
+    "location": "Bondi",
+    "price": 35,
+    "services": ["Hot Yoga", "Group Classes", "Meditation", "Workshops"],
+    "vibe": "Calm & Wellness",
+    "description": "Peaceful yoga studio offering various styles from beginner to advanced levels.",
+    "rating": 4.6
+  },
+  {
+    "id": 3,
+    "name": "Melbourne Pilates Studio",
+    "category": "Pilates",
+    "location": "Melbourne",
+    "price": 40,
+    "services": ["Reformer Pilates", "Group Classes", "PT", "Small Groups"],
+    "vibe": "Community & Support",
+    "description": "Expert-led Pilates classes focusing on core strength and flexibility.",
+    "rating": 4.7
+  },
+  {
+    "id": 4,
+    "name": "Perth Boxing Academy",
+    "category": "Boxing",
+    "location": "Perth",
+    "price": 50,
+    "services": ["Boxing Classes", "PT", "Sparring", "Group Classes"],
+    "vibe": "Performance & Intensity",
+    "description": "Professional boxing gym with experienced coaches and competitive atmosphere.",
+    "rating": 4.9
+  },
+  {
+    "id": 5,
+    "name": "Brisbane Gym",
+    "category": "Gym",
+    "location": "Brisbane",
+    "price": 30,
+    "services": ["Group Classes", "PT", "Sauna", "24/7 Access"],
+    "vibe": "Flexibility & Lifestyle",
+    "description": "Flexible membership options with 24/7 access and virtual training sessions.",
+    "rating": 4.4
+  },
+  {
+    "id": 6,
+    "name": "Adelaide Fitness Hub",
+    "category": "Gym",
+    "location": "Adelaide",
+    "price": 55,
+    "services": ["Smart Equipment", "Group Classes", "PT", "Sauna"],
+    "vibe": "Modern & Tech-Forward",
+    "description": "Cutting-edge fitness technology with AI-powered workout recommendations.",
+    "rating": 4.5
+  },
+  {
+    "id": 7,
+    "name": "Gold Coast CrossFit",
+    "category": "Gym",
+    "location": "Gold Coast",
+    "price": 42,
+    "services": ["CrossFit Classes", "Group Classes", "PT", "Community Events"],
+    "vibe": "Community & Support",
+    "description": "Supportive CrossFit community focused on functional fitness and camaraderie.",
+    "rating": 4.7
+  },
+  {
+    "id": 8,
+    "name": "Byron Bay Yoga Studio",
+    "category": "Yoga",
+    "location": "Byron Bay",
+    "price": 38,
+    "services": ["Vinyasa Flow", "Group Classes", "Meditation", "Workshops"],
+    "vibe": "Calm & Wellness",
+    "description": "Holistic wellness center combining yoga, meditation, and healing practices.",
+    "rating": 4.8
+  }
+]
