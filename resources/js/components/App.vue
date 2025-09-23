@@ -112,6 +112,7 @@
                                             <input
                                                 v-model.number="filters.minPrice"
                                                 @input="handlePriceInput"
+                                                name="minPrice"
                                                 type="number"
                                                 class="form-control border-2"
                                                 placeholder="30"
@@ -131,6 +132,7 @@
                                             <input
                                                 v-model.number="filters.maxPrice"
                                                 @input="handlePriceInput"
+                                                name="maxPrice"
                                                 type="number"
                                                 class="form-control border-2"
                                                 placeholder="60"
@@ -145,13 +147,29 @@
                 </div>
             </div>
 
-            <!-- Results -->
-            <div class="mb-3">
-                <h2 class="h5 text-dark">{{ businesses.length }} fitness businesses found</h2>
+            <!-- Results Header -->
+            <div class="mb-3 d-flex justify-content-between align-items-center">
+                <h2 class="h5 text-dark mb-0">{{ businesses.length }} fitness businesses found</h2>
+                <div class="btn-group" role="group">
+                    <button 
+                        @click="viewMode = 'cards'" 
+                        :class="['btn', viewMode === 'cards' ? 'btn-primary' : 'btn-outline-primary']"
+                        type="button"
+                    >
+                        <i class="bi bi-grid-3x3-gap me-1"></i>Cards
+                    </button>
+                    <button 
+                        @click="viewMode = 'table'" 
+                        :class="['btn', viewMode === 'table' ? 'btn-primary' : 'btn-outline-primary']"
+                        type="button"
+                    >
+                        <i class="bi bi-table me-1"></i>Compare
+                    </button>
+                </div>
             </div>
 
-            <!-- Business Cards -->
-            <div class="row g-4">
+            <!-- Business Cards View -->
+            <div v-if="viewMode === 'cards'" class="row g-4">
                 <div v-for="business in businesses" :key="business.id" class="col-lg-4 col-md-6">
                     <div class="card h-100 shadow-sm">
                         <div class="card-body">
@@ -189,6 +207,58 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- Table Compare View -->
+            <div v-if="viewMode === 'table'" class="bg-white rounded-4 shadow-sm border border-2 border-light">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="border-0 fw-semibold text-dark">Business</th>
+                                <th class="border-0 fw-semibold text-dark">Category</th>
+                                <th class="border-0 fw-semibold text-dark">Location</th>
+                                <th class="border-0 fw-semibold text-dark">Price/Week</th>
+                                <th class="border-0 fw-semibold text-dark">Rating</th>
+                                <th class="border-0 fw-semibold text-dark">Vibe</th>
+                                <th class="border-0 fw-semibold text-dark">Services</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="business in businesses" :key="business.id" class="align-middle">
+                                <td class="border-0">
+                                    <div>
+                                        <h6 class="mb-1 fw-semibold text-dark">{{ business.name }}</h6>
+                                        <p class="text-muted small mb-0">{{ business.description }}</p>
+                                    </div>
+                                </td>
+                                <td class="border-0">
+                                    <span class="badge bg-info">{{ business.category }}</span>
+                                </td>
+                                <td class="border-0 text-muted">{{ business.location }}</td>
+                                <td class="border-0">
+                                    <div class="fw-bold text-primary">${{ business.price }}</div>
+                                </td>
+                                <td class="border-0">
+                                    <div class="d-flex align-items-center">
+                                        <span class="text-warning me-1">★</span>
+                                        <span class="fw-medium">{{ business.rating }}</span>
+                                    </div>
+                                </td>
+                                <td class="border-0">
+                                    <span class="badge bg-secondary">{{ business.vibe }}</span>
+                                </td>
+                                <td class="border-0">
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <span v-for="service in business.services" :key="service" class="badge bg-primary small">
+                                            {{ service }}
+                                        </span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
@@ -241,7 +311,7 @@
 </template>
 
 <script setup>
-import {onMounted, ref} from 'vue'
+import {onMounted, ref, watch, computed} from 'vue'
 import * as bootstrap from 'bootstrap/dist/js/bootstrap.bundle.min.js'
 
 const businesses = ref([])
@@ -251,6 +321,7 @@ const searchQuery = ref('')
 const modal = ref(null)
 const isModal = ref(null)
 const goals = ref({goal: '', budget: ''})
+const viewMode = ref('cards') // 'cards' or 'table'
 
 const filters = ref({
     category: 'all',
@@ -258,6 +329,37 @@ const filters = ref({
     minPrice: null,
     maxPrice: null
 })
+let urlTimeout = null
+
+const updateURL = () => {
+    if (urlTimeout) clearTimeout(urlTimeout)
+    
+    urlTimeout = setTimeout(() => {
+        const params = new URLSearchParams()
+        
+        if (filters.value.category !== 'all') params.append('category', filters.value.category)
+        if (filters.value.vibe !== 'all') params.append('vibe', filters.value.vibe)
+        if (filters.value.minPrice) params.append('minPrice', filters.value.minPrice)
+        if (filters.value.maxPrice) params.append('maxPrice', filters.value.maxPrice)
+        if (searchQuery.value) params.append('search', searchQuery.value)
+        if (viewMode.value !== 'cards') params.append('view', viewMode.value)
+        
+        const newURL = params.toString() ? `?${params.toString()}` : window.location.pathname
+        window.history.replaceState({}, '', newURL)
+    }, 300)
+}
+
+const loadFromURL = () => {
+    const params = new URLSearchParams(window.location.search)
+    
+    filters.value.category = params.get('category') || 'all'
+    filters.value.vibe = params.get('vibe') || 'all'
+    filters.value.minPrice = params.get('minPrice') ? parseInt(params.get('minPrice')) : null
+    filters.value.maxPrice = params.get('maxPrice') ? parseInt(params.get('maxPrice')) : null
+    searchQuery.value = params.get('search') || ''
+    viewMode.value = params.get('view') || 'cards'
+}
+
 const loadBusinesses = async () => {
     try {
         const params = new URLSearchParams()
@@ -286,33 +388,44 @@ const search = async () => {
             body: JSON.stringify({query: searchQuery.value})
         })
         businesses.value = await response.json()
+        updateURL()
     } catch (error) {
         console.error('Error:', error)
     }
 }
 
-
 const clearFilters = () => {
     filters.value = {category: 'all', vibe: 'all', minPrice: null, maxPrice: null}
     searchQuery.value = ''
+    viewMode.value = 'cards'
     loadBusinesses()
+    updateURL()
 }
 
-let searchTimeout = null
+let priceTimeout = null
 
 const handlePriceInput = (event) => {
     if (event.target.value < 0) {
         event.target.value = 0
     }
 
-    if (searchTimeout) {
-        clearTimeout(searchTimeout)
+    if (priceTimeout) {
+        clearTimeout(priceTimeout)
     }
 
-    searchTimeout = setTimeout(() => {
+    priceTimeout = setTimeout(() => {
         loadBusinesses()
+        updateURL()
     }, 500)
 }
+
+watch(filters, () => {
+    updateURL()
+}, { deep: true })
+
+watch(viewMode, () => {
+    updateURL()
+})
 
 const openModal = () => {
     isModal.value = new bootstrap.Modal(modal.value)
@@ -352,6 +465,7 @@ const loadFilters = async () => {
 }
 
 onMounted(() => {
+    loadFromURL()
     loadBusinesses()
     loadFilters()
 })
